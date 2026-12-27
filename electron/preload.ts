@@ -3,7 +3,7 @@ import { contextBridge, ipcRenderer } from 'electron';
 type ClinicSetup = { clinicName: string; doctorName: string; doctorQualifications: string; address: string; phone: string; email: string; password: string; backupPassphrase: string };
 type PatientSummary = { id: string; name: string; age: number | null; gender: string; phone: string; balancePaise: number };
 type LabDetails = { labName: string; itemDescription: string; expectedAt: string | null; estimatedCostPaise: number };
-type NewPatient = { requestId: string; name: string; age: number; gender: 'male' | 'female' | 'other'; phone: string; medicalHistory: string; treatment: string; feePaise: number; paidPaise: number; paymentMethod: 'cash' | 'upi' | 'card' | 'bank' | 'other'; labOrder?: LabDetails };
+type NewPatient = { requestId: string; name: string; age: number; gender: 'male' | 'female' | 'other'; phone: string; additionalPhone?: string; medicalHistory: string; treatment: string; feePaise: number; paidPaise: number; paymentMethod: 'cash' | 'upi' | 'card' | 'bank' | 'other'; labOrder?: LabDetails };
 type NewVisit = { requestId: string; patientId: string; treatment: string; clinicalNotes: string; feePaise: number; paidPaise: number; paymentMethod: 'cash' | 'upi' | 'card' | 'bank' | 'other'; labOrder?: LabDetails };
 type LabOrder = { id: string; patientId: string; patientName: string; labName: string; itemDescription: string; orderedAt: string; expectedAt: string | null; deliveredAt: string | null; estimatedCostPaise: number | null; actualCostPaise: number | null; status: string; paidPaise: number };
 type InventoryItem = { id: string; name: string; category: string; unit: string; threshold: number; usableQuantity: number; expiredQuantity: number; nextExpiry: string | null };

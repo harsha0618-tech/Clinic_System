@@ -7,9 +7,9 @@ Offline-first Windows desktop software for managing day-to-day work at a dental 
 ## Features
 
 - Doctor sign-in, password changes, and email-code password recovery.
-- Patient registration, visit history, balances, payments, and saved A4 bills.
+- Patient registration, visit history, balances, payments, and saved A4 bills. New patient entry supports an optional additional phone number; bills and WhatsApp drafts continue to use the primary phone number.
 - Lab orders with lab assignment, expected delivery, and final cost.
-- Inventory stock, dispensing, expiry tracking, and low-stock alerts.
+- Inventory stock by batch, first-expiry-first dispensing, expiry tracking, and low-stock alerts. Expired batches can be removed from stock from the expiry alert.
 - Clinic overview and revenue summaries based on saved records.
 - Encrypted local backups, Google Drive backup and restore, and local-file restore.
 - Bill logo and a WhatsApp action that opens a prefilled message for staff review.
@@ -48,6 +48,19 @@ npm.cmd run dev
 
 The application uses `%APPDATA%\MCR System` for its local application data so it can preserve data created by earlier MCR System installs. Keep this directory private and back it up using the application's encrypted backup workflow.
 
+## Updating a local copy
+
+To update a development checkout, close the app, pull the latest `main` branch, and rebuild:
+
+```powershell
+git pull origin main
+npm.cmd install
+npm.cmd run build
+npm.cmd run dev
+```
+
+Pushing code to GitHub does not update an already installed Windows app automatically. To update an installed copy, build a new installer with `npm.cmd run package:win`, close the app, then run the new installer. Keep the existing `%APPDATA%\MCR System` folder so its clinic data is preserved. The app automatically adds the optional patient contact column when it next opens its database.
+
 ## Commands
 
 | Command | Purpose |
@@ -60,7 +73,7 @@ The application uses `%APPDATA%\MCR System` for its local application data so it
 | `npm.cmd run package:dir` | Build an unpacked Electron app. |
 | `npm.cmd run package:win` | Build the Windows NSIS installer in `release/`. |
 
-The configured installer filename is `HarshaForge System Setup 0.1.0.exe`.
+The configured installer filename is `HarshaForge System Setup 0.1.0.exe` (versioned installer output is generated under `release/` and is not committed to Git).
 
 ## Google OAuth configuration
 

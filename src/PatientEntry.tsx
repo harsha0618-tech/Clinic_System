@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Check, ChevronRight, FilePlus2, Search, UserRoundPlus } from 'lucide-react';
+import { Check, ChevronRight, FilePlus2, Plus, Search, UserRoundPlus } from 'lucide-react';
 
 type Patient = { id: string; name: string; age: number | null; gender: string; phone: string; balancePaise: number };
 type History = { patient: Record<string, unknown>; visits: Array<Record<string, unknown>>; payments: Array<Record<string, unknown>> };
@@ -24,6 +24,8 @@ export default function PatientEntry({ token, onHistory }: { token: string; onHi
   const [age, setAge] = useState('');
   const [gender, setGender] = useState<'male' | 'female' | 'other'>('female');
   const [phone, setPhone] = useState('');
+  const [additionalPhone, setAdditionalPhone] = useState('');
+  const [showAdditionalPhone, setShowAdditionalPhone] = useState(false);
   const [medicalHistory, setMedicalHistory] = useState('');
   const [treatment, setTreatment] = useState('');
   const [fee, setFee] = useState('');
@@ -61,13 +63,13 @@ export default function PatientEntry({ token, onHistory }: { token: string; onHi
     setBusy(true); setError(''); setSuccess('');
     try {
       const result = await window.mcr.createPatient(token, {
-        requestId: crypto.randomUUID(), name, age: Number(age), gender, phone, medicalHistory, treatment,
+        requestId: crypto.randomUUID(), name, age: Number(age), gender, phone, additionalPhone, medicalHistory, treatment,
         feePaise: toPaise(fee), paidPaise: toPaise(paid), paymentMethod: 'cash',
         labOrder: labRequired ? { labName: '', itemDescription: labItem, expectedAt: null, estimatedCostPaise: 0 } : undefined
       });
       setSavedBill(result.billNumber);
       setSuccess(`Saved ${result.patientId} · bill ${result.billNumber} · outstanding ${money(result.balancePaise)}`);
-      setName(''); setAge(''); setPhone(''); setMedicalHistory(''); setTreatment(''); setFee(''); setPaid('');
+      setName(''); setAge(''); setPhone(''); setAdditionalPhone(''); setShowAdditionalPhone(false); setMedicalHistory(''); setTreatment(''); setFee(''); setPaid('');
       setLabRequired(false); setLabItem('');
     } catch (caught) { setError(caught instanceof Error ? caught.message : 'Could not save the patient.'); }
     finally { setBusy(false); }
@@ -100,7 +102,8 @@ export default function PatientEntry({ token, onHistory }: { token: string; onHi
       <div className="entry-form-grid"><label className="span-two">Patient name<input value={name} onChange={(event) => setName(event.target.value)} required maxLength={160} placeholder="Full name" /></label>
         <label>Age<input type="number" min="0" max="125" step="1" value={age} onChange={(event) => setAge(event.target.value)} required /></label>
         <label>Gender<select value={gender} onChange={(event) => setGender(event.target.value as typeof gender)}><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></label>
-        <label className="span-two">Phone number<input value={phone} onChange={(event) => setPhone(event.target.value)} maxLength={30} placeholder="Optional · include country code if needed" /></label>
+        <label className="span-two">Phone number<input value={phone} onChange={(event) => setPhone(event.target.value)} maxLength={30} placeholder="Optional · used for bill and WhatsApp" /></label>
+        {showAdditionalPhone ? <label className="span-two">Additional phone number<input value={additionalPhone} onChange={(event) => setAdditionalPhone(event.target.value)} maxLength={30} placeholder="Optional alternate contact number" /></label> : <button className="add-phone-button span-two" type="button" onClick={() => setShowAdditionalPhone(true)}><Plus size={14} /> Add phone number</button>}
         <label className="span-two">Medical / dental history<textarea rows={4} value={medicalHistory} onChange={(event) => setMedicalHistory(event.target.value)} maxLength={5000} placeholder="Allergies, relevant conditions, previous treatment…" /></label>
         <label className="span-two">Treatment for this visit<textarea rows={4} value={treatment} onChange={(event) => setTreatment(event.target.value)} maxLength={5000} placeholder="Treatment notes" /></label>
       </div>

@@ -16,7 +16,7 @@ export type SetupInput = z.input<typeof setupSchema>;
 const newPatientSchema = z.object({
   requestId: z.string().uuid(), name: z.string().trim().min(1).max(160),
   age: z.number().int().min(0).max(125), gender: z.enum(['male', 'female', 'other']),
-  phone: z.string().trim().max(30).default(''), medicalHistory: z.string().max(5000).default(''),
+  phone: z.string().trim().max(30).default(''), additionalPhone: z.string().trim().max(30).default(''), medicalHistory: z.string().max(5000).default(''),
   treatment: z.string().max(5000).default(''), feePaise: z.number().int().min(0).max(100_000_000),
   paidPaise: z.number().int().min(0).max(100_000_000), paymentMethod: z.enum(['cash', 'upi', 'card', 'bank', 'other']).default('cash'),
   labOrder: z.object({ labName: z.string().trim().max(160).default(''), itemDescription: z.string().trim().min(1).max(300), expectedAt: z.string().date().nullable().refine((date) => !date || date >= indiaDate(), { message: 'Expected delivery date must be today or later.' }).default(null), estimatedCostPaise: z.number().int().min(0).max(100_000_000).default(0) }).optional()
@@ -135,8 +135,8 @@ export function createPatient(db: ClinicDatabase, rawInput: NewPatientInput): { 
     const visitId = randomUUID();
     const billNumber = `B-${patientId}-01`;
     db.prepare(`INSERT INTO patients(id, registration_year, sequence_number, full_name, age_at_registration, age_recorded_on,
-      gender, phone, medical_history, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(patientId, year, counter.last_number, input.name, input.age, date, input.gender, input.phone, input.medicalHistory, timestamp, timestamp);
+      gender, phone, additional_phone, medical_history, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(patientId, year, counter.last_number, input.name, input.age, date, input.gender, input.phone, input.additionalPhone, input.medicalHistory, timestamp, timestamp);
     db.prepare(`INSERT INTO visits(id, patient_id, visit_number, visit_date, treatment, fee_paise, bill_number, created_at, updated_at)
       VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?)`)
       .run(visitId, patientId, date, input.treatment, input.feePaise, billNumber, timestamp, timestamp);
@@ -417,12 +417,13 @@ export function disposeExpiredInventory(db: ClinicDatabase, input: { batchId: st
     const batch = db.prepare(`SELECT id, item_id AS itemId, quantity_remaining AS remaining, expires_on AS expiresOn,
       unit_cost_paise AS unitCost FROM inventory_batches WHERE id = ?`).get(parsed.batchId) as { id: string; itemId: string; remaining: number; expiresOn: string | null; unitCost: number } | undefined;
     if (!batch || !batch.expiresOn || batch.expiresOn >= indiaDate()) throw new Error('Only expired batches can be disposed here.');
-    if (parsed.quantity > batch.remaining) throw new Error('Disposal quantity exceeds the batch quantity.');
-    db.prepare('UPDATE inventory_batches SET quantity_remaining = quantity_remaining - ? WHERE id = ?').run(parsed.quantity, parsed.batchId);
+    if (batch.remaining <= 0) throw new Error('This expired batch is already cleared.');
+    const removed = batch.remaining;
+    db.prepare('UPDATE inventory_batches SET quantity_remaining = 0 WHERE id = ?').run(parsed.batchId);
     db.prepare(`INSERT INTO inventory_movements(id, item_id, batch_id, movement_type, quantity_delta, movement_date, unit_cost_paise, reason, created_at)
-      VALUES (?, ?, ?, 'expired', ?, ?, ?, ?, ?)`).run(randomUUID(), batch.itemId, batch.id, -parsed.quantity, indiaDate(), batch.unitCost, parsed.reason, nowIso());
-    addAudit(db, 'inventory.expired_disposed', 'inventory_batch', batch.id, `Disposed ${parsed.quantity} expired unit(s): ${parsed.reason}`);
-    return { remaining: batch.remaining - parsed.quantity };
+      VALUES (?, ?, ?, 'expired', ?, ?, ?, ?, ?)`).run(randomUUID(), batch.itemId, batch.id, -removed, indiaDate(), batch.unitCost, parsed.reason, nowIso());
+    addAudit(db, 'inventory.expired_disposed', 'inventory_batch', batch.id, `Removed all ${removed} expired unit(s): ${parsed.reason}`);
+    return { remaining: 0 };
   });
   return transaction.immediate();
 }

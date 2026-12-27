@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS patients (
   id TEXT PRIMARY KEY, registration_year INTEGER NOT NULL, sequence_number INTEGER NOT NULL,
   full_name TEXT NOT NULL, age_at_registration INTEGER CHECK(age_at_registration BETWEEN 0 AND 125),
   age_recorded_on TEXT NOT NULL, gender TEXT NOT NULL CHECK(gender IN ('male','female','other')),
-  phone TEXT NOT NULL DEFAULT '', medical_history TEXT NOT NULL DEFAULT '', archived_at TEXT,
+  phone TEXT NOT NULL DEFAULT '', additional_phone TEXT NOT NULL DEFAULT '', medical_history TEXT NOT NULL DEFAULT '', archived_at TEXT,
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(registration_year, sequence_number)
 );
 CREATE INDEX IF NOT EXISTS idx_patients_name ON patients(full_name COLLATE NOCASE);
