@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" role="img" aria-labelledby="title">
+  <title id="title">HarshaForge Digital Solutions</title>
+  <rect width="1000" height="520" fill="#080808"/>
+  <g fill="none" stroke="#f7f7f7" stroke-width="34" stroke-linecap="square" stroke-linejoin="round">
+    <path d="M316 226V118h72c26 0 42 15 42 41v20c0 26 16 41 42 41h36c26 0 42-15 42-41v-57c0-27 16-43 43-43h101"/>
+    <path d="M549 225h119l-39 39h-80v116"/>
+  </g>
+  <text x="500" y="438" text-anchor="middle" fill="#f7f7f7" font-family="Arial, Helvetica, sans-serif" font-size="49" font-weight="300" letter-spacing="18">HARSHA FORGE</text>
+  <path d="M105 477H250M750 477H895" stroke="#f7f7f7" stroke-width="3"/>
+  <text x="500" y="489" text-anchor="middle" fill="#f7f7f7" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="300" letter-spacing="13">DIGITAL SOLUTIONS</text>
+</svg>
